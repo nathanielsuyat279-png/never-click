@@ -1,0 +1,86 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>never click this!</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    html,body{height:100%;margin:0}
+    .stage{
+      background:#000;
+      color:#fff;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      user-select:none;
+      -webkit-user-select:none;
+      cursor:pointer;
+      overflow:hidden;
+      flex-direction:column;
+    }
+    h1{font-size:clamp(24px,8vw,64px);margin:0;padding:0;letter-spacing:1px}
+    p.small{opacity:.6;margin-top:12px;font-size:14px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" tabindex="0">
+    <h1>never click this!</h1>
+    <p class="small">(click anywhere — serious)</p>
+  </div>  <!--
+    NOTE: Replace `your-audio-file.mp3` with a real audio file path or URL you host.
+    Autoplay will usually be blocked until the user interacts, which this page relies on.
+  -->  <audio id="bgAudio" preload="auto" loop>
+    <source src="otin11.mp3" type="audio/mpeg">
+    <!-- Optional fallback text -->
+  </audio>  <script>
+    const stage = document.getElementById('stage');
+    const audio = document.getElementById('bgAudio');
+
+    // Ensure no visible controls anywhere
+    audio.controls = false;
+    audio.style.display = 'none';
+
+    let played = false;
+
+    function playEverything(e){
+      if(played) return;
+      played = true;
+
+      // Try to play the audio (user interacted so browsers should allow it)
+      audio.play().catch(err => {
+        // If play fails, log to console — user can open devtools to see the message
+        console.warn('Audio play failed:', err);
+      });
+
+      // provide immediate visual feedback: remove text so all you see is black
+      document.querySelector('h1').classList.add('hidden');
+      document.querySelector('.small').classList.add('hidden');
+
+      // Make sure the whole page remains black
+      stage.style.background = '#000';
+
+      // remove the event listeners after first use
+      stage.removeEventListener('click', playEverything);
+      stage.removeEventListener('keydown', keyHandler);
+    }
+
+    function keyHandler(e){
+      // allow Enter/Space to trigger for keyboard users
+      if(e.key === 'Enter' || e.key === ' '){
+        playEverything();
+      }
+    }
+
+    // Listen for click or keyboard activation
+    stage.addEventListener('click', playEverything);
+    stage.addEventListener('keydown', keyHandler);
+
+    // Accessibility: focus the stage so keyboard users can activate it
+    stage.focus();
+  </script></body>
+</html>
